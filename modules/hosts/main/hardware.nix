@@ -3,6 +3,7 @@
     imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 
     boot.loader.systemd-boot.enable = true;
+    boot.loader.systemd-boot.configurationLimit = 3; # matches nix-gc in configuration.nix
     boot.loader.efi.canTouchEfiVariables = true;
 
     # From /etc/nixos/hardware-configuration.nix (nixos-generate-config).

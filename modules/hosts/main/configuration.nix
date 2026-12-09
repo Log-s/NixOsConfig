@@ -1,6 +1,6 @@
 { self, inputs, ... }: {
 
-  flake.nixosModules.mainConfiguration = { pkgs, lib, ... }: {
+  flake.nixosModules.mainConfiguration = { pkgs, lib, config, ... }: {
     imports = [
       self.nixosModules.mainHardware
       self.nixosModules.niri
@@ -20,7 +20,28 @@
       extra-trusted-public-keys = [
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       ];
+      # Hard-link identical files in the store as they are added.
+      auto-optimise-store = true;
     };
+
+    # ── Garbage collection: keep the last 3 system generations ────────────
+    # nix.gc can only prune generations by age (--delete-older-than), so the
+    # count-based pruning runs as a pre-step: `+3` keeps the 3 most recent
+    # generations (current included) plus any newer than the current one.
+    # The GC itself then only removes store paths nothing references anymore.
+    # home-manager runs as a NixOS module (no separate user profile), so its
+    # generations live and die with the system ones.
+    # systemd-boot.configurationLimit (hardware.nix) matches, so every boot
+    # menu entry is a generation that still exists.
+    nix.gc = {
+      automatic  = true;
+      dates      = "weekly";
+      persistent = true; # catch up on the next boot if the machine was off
+    };
+    systemd.services.nix-gc.preStart = ''
+      ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system \
+        --delete-generations +3
+    '';
 
     time.timeZone = "Europe/Paris";
 
