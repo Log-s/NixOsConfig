@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ ... }: {
   programs.zsh = {
     enable = true;
     autosuggestion.enable = true;
@@ -8,19 +8,24 @@
       theme = "robbyrussell";
       plugins = [ "git" ];
     };
-    initContent = ''
-      source <(${pkgs.fzf}/bin/fzf --zsh)
-
-      alias ls='${pkgs.lsd}/bin/lsd'
-      alias la='${pkgs.lsd}/bin/lsd -A'
-      alias ll='${pkgs.lsd}/bin/lsd -al'
-      alias tmp="cd ~/Downloads"
-
-      export EDITOR=vim
-      export GOPATH="$HOME/Tools/go"
-      export PATH="$HOME/.cargo/bin:$PATH"
-      export PATH="$HOME/.local/bin:$PATH"
-      export PATH="$GOPATH/bin:$PATH"
-    '';
+    shellAliases = {
+      ls  = "lsd";
+      la  = "lsd -A";
+      ll  = "lsd -al";
+      tmp = "cd ~/Downloads";
+    };
   };
+
+  # Keybinds (Ctrl+R/Ctrl+T/Alt+C) and completion, sourced into zsh.
+  programs.fzf.enable = true;
+
+  home.sessionVariables = {
+    EDITOR = "vim";
+    GOPATH = "$HOME/Tools/go";
+  };
+  home.sessionPath = [
+    "$HOME/.cargo/bin"
+    "$HOME/.local/bin"
+    "$HOME/Tools/go/bin"
+  ];
 }

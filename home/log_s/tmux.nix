@@ -1,16 +1,4 @@
-{ pkgs, ... }:
-let
-  catppuccin-tmux = pkgs.tmuxPlugins.mkTmuxPlugin {
-    pluginName = "catppuccin";
-    version    = "unstable-2025-05-09";
-    src = pkgs.fetchFromGitHub {
-      owner  = "catppuccin";
-      repo   = "tmux";
-      rev    = "d2d25bd3393fe43f19eb4fff6cdd2bdf5578e622";
-      sha256 = "sha256-3CJRQCgS8NAN7vOLBjNGiHbGXTIrIyY/FLmfZrXcEYc=";
-    };
-  };
-in {
+{ pkgs, config, ... }: {
   programs.tmux = {
     enable    = true;
     mouse     = true;
@@ -20,7 +8,7 @@ in {
 
     plugins = [
       {
-        plugin      = catppuccin-tmux;
+        plugin      = pkgs.tmuxPlugins.catppuccin;
         extraConfig = ''
           set -g @catppuccin_flavor "frappe"
           set -g @catppuccin_window_status_style "rounded"
@@ -41,7 +29,7 @@ in {
       set -g allow-rename off
 
       unbind r
-      bind r source-file ~/.tmux.conf
+      bind r source-file ${config.xdg.configHome}/tmux/tmux.conf
 
       bind -n M-Left  select-pane -L
       bind -n M-Right select-pane -R
