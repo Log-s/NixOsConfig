@@ -185,7 +185,7 @@
           # Session
           "Mod+Shift+Q" = bind "Close window"  { close-window = none; };
           "Mod+Tab"     = bind "Window switcher" { spawn-sh = "${noctalia} msg window-switcher"; };
-          "Mod+Escape"  = bind "Lock screen"   { spawn-sh = "${noctalia} msg lock"; };
+          "Mod+Escape"  = bind "Lock screen"   { spawn-sh = "${noctalia} msg session lock"; };
           "Mod+Shift+S" = bind "Suspend"   { spawn-sh = confirm "Suspend" "Suspend the system?" "systemctl suspend"; };
           "Mod+Shift+P" = bind "Power off" { spawn-sh = confirm "Power off" "Shut down the system?" "systemctl poweroff"; };
           "Mod+Shift+B" = bind "Reboot"    { spawn-sh = confirm "Reboot" "Reboot the system?" "systemctl reboot"; };
