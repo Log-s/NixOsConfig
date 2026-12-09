@@ -5,41 +5,25 @@
       package = self.packages.${pkgs.stdenv.hostPlatform.system}.myNiri;
     };
 
-    # Symlink the wrapper-modules-generated config.kdl into ~/.config/niri/
-    # so niri's own `niri validate` and anything else reading the user config
-    # (e.g. noctalia's niri color template) sees the active binds.
-    system.activationScripts.niriConfigLink = {
-      text = ''
-        config_kdl="${config.programs.niri.package}/niri-config.kdl"
-        if [ -f "$config_kdl" ]; then
-          mkdir -p /home/log_s/.config/niri
-          chown -R log_s:users /home/log_s/.config/
-          chmod 755 /home/log_s/.config/niri
-          # Remove a stale symlink left by a previous ln -sf activation;
-          # without this the shell follows the symlink into the read-only
-          # nix store and the redirect fails with EROFS.
-          [ -L /home/log_s/.config/niri/config.kdl ] && \
-            rm /home/log_s/.config/niri/config.kdl
-          # wrapper-modules quotes all KDL identifiers (e.g. "binds", "Mod+H").
-          # Readers of the user config expect bare identifiers — strip the
-          # leading quotes from node names while leaving string values intact.
-          ${pkgs.gnused}/bin/sed -E 's/^([[:space:]]*)"([^"]+)"/\1\2/' "$config_kdl" \
-            > /home/log_s/.config/niri/config.kdl
-          chown log_s:users /home/log_s/.config/niri/config.kdl
-          chmod 644 /home/log_s/.config/niri/config.kdl
-        fi
-      '';
-      deps = [];
-    };
+    # Expose the generated config at ~/.config/niri/config.kdl. niri itself
+    # reads the store copy (the wrapper sets NIRI_CONFIG), but noctalia's niri
+    # template and nwg-displays both look for the user config to check that
+    # their include line is present, and nwg-displays reloads niri from it.
+    # Both find their include already there (see extraConfig below), so
+    # neither needs to write to this read-only symlink.
+    home-manager.users.log_s.xdg.configFile."niri/config.kdl".source =
+      "${config.programs.niri.package}/niri-config.kdl";
   };
 
-  perSystem = { pkgs, lib, self', ... }: {
+  perSystem = { pkgs, lib, self', ... }: let
+    noctalia = lib.getExe self'.packages.myNoctalia;
+  in {
     packages.myNiri = inputs.wrapper-modules.wrappers.niri.wrap {
       inherit pkgs;
       settings = {
-        spawn-at-startup = [
-          (lib.getExe self'.packages.myNoctalia)
-        ];
+        # noctalia is started by its home-manager systemd user service
+        # (home/log_s/noctalia.nix), not spawn-at-startup, so it restarts
+        # on crash and on config changes.
 
         xwayland-satellite.path = lib.getExe pkgs.xwayland-satellite;
 
@@ -71,15 +55,41 @@
           focus-ring.off = _: {};
         };
 
-        window-rules = [{
-          geometry-corner-radius = 10;
-          clip-to-geometry = true;
+        window-rules = [
+          {
+            geometry-corner-radius = 10;
+            clip-to-geometry = true;
+          }
+          # Noctalia's settings window floats (upstream-recommended rule).
+          {
+            matches = [ { app-id = "dev.noctalia.Noctalia"; } ];
+            open-floating = true;
+            default-column-width.fixed = 1080;
+            default-window-height.fixed = 920;
+          }
+        ];
+
+        # Blurred wallpaper copy in the overview backdrop. Only has an effect
+        # once noctalia's [niri/backdrop] section is enabled in config.toml.
+        layer-rules = [{
+          matches = [ { namespace = "^noctalia-backdrop"; } ];
+          place-within-backdrop = true;
         }];
 
-        # layer-rules match uses KDL attributes which wrapper-modules can't express — skipped
-        # layer-rule { match namespace="^noctalia-overview*"; place-within-backdrop true; }
-
         debug.honor-xdg-activation-with-invalid-serial = _: {};
+
+        # Runtime-generated files, included last so they override the
+        # defaults above. Raw KDL rather than extraSettings so the lines stay
+        # unquoted: the tools that write these files grep config.kdl for a
+        # bare `include ... "<file>"` and would otherwise append their own.
+        #   noctalia.kdl — border/focus-ring colours from the wallpaper palette
+        #                  (noctalia's built-in niri template)
+        #   monitor.kdl  — output layout written by nwg-displays
+        # optional=true keeps niri starting before either file exists.
+        extraConfig = ''
+          include optional=true "/home/log_s/.config/niri/noctalia.kdl"
+          include optional=true "/home/log_s/.config/niri/monitor.kdl"
+        '';
 
         binds = {
           # Focus navigation
@@ -145,18 +155,18 @@
           "Mod+Return".spawn-sh = lib.getExe pkgs.alacritty;
           "Mod+Shift+Return".spawn-sh = lib.getExe pkgs.firefox;
           "Mod+Shift+N".spawn-sh = lib.getExe pkgs.nautilus;
-          "Mod+Space".spawn-sh = "${lib.getExe self'.packages.myNoctalia} msg panel-toggle launcher";
+          "Mod+Space".spawn-sh = "${noctalia} msg panel-toggle launcher";
 
           # Noctalia
-          "Mod+C".spawn-sh = "${lib.getExe self'.packages.myNoctalia} msg settings-toggle";
+          "Mod+C".spawn-sh = "${noctalia} msg settings-toggle";
 
           # Overview
           "Mod+A".toggle-overview = _: {};
 
           # Session
           "Mod+Shift+Q".close-window = _: {};
-          "Mod+Tab".spawn-sh = "${lib.getExe self'.packages.myNoctalia} msg window-switcher";
-          "Mod+Escape".spawn-sh = "${lib.getExe self'.packages.myNoctalia} msg lock";
+          "Mod+Tab".spawn-sh = "${noctalia} msg window-switcher";
+          "Mod+Escape".spawn-sh = "${noctalia} msg lock";
           "Mod+Shift+S".spawn-sh = "${pkgs.zenity}/bin/zenity --question --title='Suspend' --text='Suspend the system?' --default-cancel && systemctl suspend";
           "Mod+Shift+P".spawn-sh = "${pkgs.zenity}/bin/zenity --question --title='Power off' --text='Shut down the system?' --default-cancel && systemctl poweroff";
           "Mod+Shift+B".spawn-sh = "${pkgs.zenity}/bin/zenity --question --title='Reboot' --text='Reboot the system?' --default-cancel && systemctl reboot";
@@ -170,13 +180,31 @@
           "Ctrl+Print".screenshot-screen = _: {};
           "Alt+Print".screenshot-window = _: {};
 
-          # Media keys (allow-when-locked not supported by wrapper-modules — add via hotfix later)
-          "XF86AudioRaiseVolume".spawn-sh  = "${lib.getExe self'.packages.myNoctalia} msg volume-up";
-          "XF86AudioLowerVolume".spawn-sh  = "${lib.getExe self'.packages.myNoctalia} msg volume-down";
-          "XF86AudioMute".spawn-sh         = "${lib.getExe self'.packages.myNoctalia} msg volume-mute";
-          "XF86AudioMicMute".spawn-sh      = "${lib.getExe self'.packages.myNoctalia} msg mic-mute";
-          "XF86MonBrightnessUp".spawn-sh   = "${lib.getExe self'.packages.myNoctalia} msg brightness-up";
-          "XF86MonBrightnessDown".spawn-sh = "${lib.getExe self'.packages.myNoctalia} msg brightness-down";
+          # Media keys keep working on the lock screen
+          "XF86AudioRaiseVolume" = _: {
+            props.allow-when-locked = true;
+            content.spawn-sh = "${noctalia} msg volume-up";
+          };
+          "XF86AudioLowerVolume" = _: {
+            props.allow-when-locked = true;
+            content.spawn-sh = "${noctalia} msg volume-down";
+          };
+          "XF86AudioMute" = _: {
+            props.allow-when-locked = true;
+            content.spawn-sh = "${noctalia} msg volume-mute";
+          };
+          "XF86AudioMicMute" = _: {
+            props.allow-when-locked = true;
+            content.spawn-sh = "${noctalia} msg mic-mute";
+          };
+          "XF86MonBrightnessUp" = _: {
+            props.allow-when-locked = true;
+            content.spawn-sh = "${noctalia} msg brightness-up";
+          };
+          "XF86MonBrightnessDown" = _: {
+            props.allow-when-locked = true;
+            content.spawn-sh = "${noctalia} msg brightness-down";
+          };
         };
       };
     };

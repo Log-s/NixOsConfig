@@ -7,8 +7,9 @@
 # config, and `noctalia config validate <path>` to check a change.
 #
 # This file is deployed read-only from the nix store by programs.noctalia in
-# home/log_s/noctalia.nix, so the Settings GUI cannot write back to it: change
-# settings here, not in the GUI.
+# home/log_s/noctalia.nix. Changes made in the Settings GUI are saved to a
+# runtime overlay, ~/.local/state/noctalia/settings.toml, which takes
+# precedence over this file — copy anything worth keeping back here.
 
 # ── Shell ─────────────────────────────────────────────────────────────────────
 

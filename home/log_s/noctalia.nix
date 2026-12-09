@@ -1,9 +1,13 @@
-{ inputs, pkgs, ... }: {
+{ self, pkgs, ... }: {
   programs.noctalia = {
     enable = true;
-    # Pin to the same store path niri uses for spawn-at-startup so there
-    # is only one noctalia derivation in the closure.
-    package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    # Same package the niri binds call, so there is one noctalia in the closure.
+    package = self.packages.${pkgs.stdenv.hostPlatform.system}.myNoctalia;
+
+    # Started by a systemd user service bound to graphical-session.target
+    # (which niri-session brings up) instead of niri's spawn-at-startup:
+    # restarted on crash, and on every switch that changes config.toml.
+    systemd.enable = true;
 
     # v5 is configured with a single TOML file (v4's settings.json + plugins.json
     # are gone). Passing the path directly keeps the comments in that file; the
