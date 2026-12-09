@@ -15,6 +15,7 @@
     ./helix.nix
     ./xdg.nix
     ./git.nix
+    ./vesktop.nix
   ];
 
   home.username    = "log_s";

@@ -89,11 +89,9 @@
     # Calendar widget in noctalia control center
     services.gnome.evolution-data-server.enable = true;
 
-    # ── Qt theming ────────────────────────────────────────────────────────
-    environment.sessionVariables.QT_QPA_PLATFORMTHEME = "qt6ct";
-
     # ── NVIDIA + Wayland ──────────────────────────────────────────────────
-    # niri (smithay-based) needs GBM from the NVIDIA stack, not Mesa's stub.
+    # Qt theming (qt6ct) is set up by home-manager in home/log_s/gtk.nix.
+    # The NVIDIA GPU is the only GPU, so point GBM/GLX/VA-API at its stack.
     environment.sessionVariables = {
       GBM_BACKEND          = "nvidia-drm";
       __GLX_VENDOR_LIBRARY_NAME = "nvidia";

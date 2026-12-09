@@ -1,8 +1,6 @@
-{ pkgs, ... }: {
-  # adw-gtk3 is the GTK theme noctalia uses for color injection.
-  # After first login, open noctalia Settings → Color Scheme → Templates
-  # and toggle GTK on. The gsettings sync (syncGsettings: true) keeps
-  # GTK3/4 in sync automatically when noctalia regenerates the scheme.
+{ pkgs, config, ... }: {
+  # adw-gtk3 is the GTK theme noctalia's gtk3/gtk4 templates recolour
+  # (enabled in modules/features/noctalia/config.toml).
   gtk = {
     enable = true;
     theme = {
@@ -25,11 +23,31 @@
     };
   };
 
-  # qt6ct reads this to know which theme engine to use.
-  # The system-level QT_QPA_PLATFORMTHEME=qt6ct is set in configuration.nix.
-  # Adopt the new default: noctalia handles GTK4 theming via its color
-  # sync, so we don't want home-manager to force the GTK3 theme onto GTK4.
+  # Noctalia handles GTK4 theming via its gtk4 template, so home-manager
+  # must not force the GTK3 theme onto GTK4.
   gtk.gtk4.theme = null;
 
-  home.packages = [ pkgs.qt6Packages.qt6ct pkgs.nwg-look ];
+  # Qt: installs qt5ct + qt6ct, sets QT_QPA_PLATFORMTHEME=qt5ct (nixpkgs'
+  # qt6ct plugin answers to that key too, so Qt6 apps load it as well), and
+  # points both at the palettes noctalia's qt template writes — no need to
+  # open qt6ct by hand. The .conf files are read-only: edit here, not in
+  # the qt5ct/qt6ct GUIs.
+  qt = let
+    appearance = qtct: {
+      Appearance = {
+        color_scheme_path = "${config.xdg.configHome}/${qtct}/colors/noctalia.conf";
+        custom_palette    = true;
+        icon_theme        = "Adwaita";
+        style             = "Fusion";
+        standard_dialogs  = "default";
+      };
+    };
+  in {
+    enable = true;
+    platformTheme.name = "qtct";
+    qt5ctSettings = appearance "qt5ct";
+    qt6ctSettings = appearance "qt6ct";
+  };
+
+  home.packages = [ pkgs.nwg-look ];
 }
