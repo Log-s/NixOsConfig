@@ -99,7 +99,9 @@
     };
 
     # ── Podman container registries ───────────────────────────────────────
-    virtualisation.containers.registries.search = [ "docker.io" ];
+    # The old `registries.search` option mapped to the V1 registries.conf
+    # format that Podman 6 dropped; use the V2 settings attrset instead.
+    virtualisation.containers.registries.settings.unqualified-search-registries = [ "docker.io" ];
 
     # ── Font defaults ─────────────────────────────────────────────────────
     fonts.fontconfig.defaultFonts = {
