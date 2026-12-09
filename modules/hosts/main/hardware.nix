@@ -21,7 +21,7 @@
     # hardware.nvidia.prime (offload, intelBusId/nvidiaBusId) — see README.
     hardware.nvidia = {
       modesetting.enable = true;
-      open = false;            # proprietary kernel module (Turing supports open = true too)
+      open = true;             # open kernel module: NVIDIA's recommendation for Turing and newer
       nvidiaSettings = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
     };
