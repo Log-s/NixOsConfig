@@ -15,6 +15,7 @@
     ./helix.nix
     ./xdg.nix
     ./git.nix
+    ./ssh.nix
     ./vesktop.nix
   ];
 
