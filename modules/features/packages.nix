@@ -63,7 +63,7 @@
     environment.systemPackages = with pkgs; [
       # Core tools
       gnupg curl wget zip unzip fontconfig file xxd jq tree
-      imagemagick wl-clipboard wdisplays openvpn wl-mirror
+      imagemagick wl-clipboard nwg-displays openvpn wl-mirror
       glib glibc
       
       # Shells & terminal (alacritty installed by home-manager)
