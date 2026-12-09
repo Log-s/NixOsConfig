@@ -1,50 +1,45 @@
 { self, inputs, ... }: {
-	flake.nixosModules.mainHardware = { config, lib, pkgs, modulesPath, ... }: {
+  flake.nixosModules.mainHardware = { config, lib, pkgs, modulesPath, ... }: {
     imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
 
-    boot.initrd.availableKernelModules = [
-      "xhci_pci" "ahci" "thunderbolt" "nvme" "usb_storage" "sd_mod" "rtsx_pci_sdmmc"
-    ];
-    boot.initrd.kernelModules = [ "dm-snapshot" ];
-    boot.kernelModules = [ "kvm-intel" "nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm" ];
-    boot.extraModulePackages = [ config.boot.kernelPackages.nvidia_x11 ];
-    boot.kernelParams = [ "nvidia-drm.modeset=1" ];
+    # From /etc/nixos/hardware-configuration.nix (nixos-generate-config).
+    boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "usbhid" "usb_storage" "sd_mod" ]; # FIXME
+    boot.kernelModules = [ "kvm-intel" ]; # FIXME
+    hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
     # ── NVIDIA driver ─────────────────────────────────────────────────────
+    # Desktop with a single GPU (RTX 2080) and no iGPU, so no PRIME. The
+    # nvidia module loads the kernel modules itself and modesetting.enable
+    # adds nvidia-drm.modeset=1 — no manual kernelModules/kernelParams.
+    services.xserver.videoDrivers = [ "nvidia" ];
+
+    # FIXME: GPU-specific. A laptop with an Intel iGPU + NVIDIA needs
+    # hardware.nvidia.prime (offload, intelBusId/nvidiaBusId) — see README.
     hardware.nvidia = {
       modesetting.enable = true;
-      open = false;            # proprietary driver (Turing/Quadro T1000)
+      open = false;            # proprietary kernel module (Turing supports open = true too)
       nvidiaSettings = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
-    };
-
-    hardware.nvidia.prime = {
-      offload = {
-        enable = true;
-        enableOffloadCmd = true;   # adds `nvidia-offload` wrapper
-      };
-      intelBusId  = "PCI:0:2:0";  # FIXME
-      nvidiaBusId = "PCI:1:0:0";  # FIXME
     };
 
     hardware.graphics = {
       enable = true;
       enable32Bit = true;
+      # VA-API on NVDEC; LIBVA_DRIVER_NAME=nvidia in configuration.nix selects it.
+      extraPackages = [ pkgs.nvidia-vaapi-driver ];
     };
-
-    services.xserver.videoDrivers = [ "nvidia" ];
 
     # ── Filesystems ───────────────────────────────────────────────────────
     fileSystems."/" = {
-      device = "/dev/disk/by-uuid/fd05a055-0350-4df1-bcf1-db15324a45ed"; # FIXME
+      device = "/dev/disk/by-uuid/6692818c-bf0e-4ce7-be46-07f40dd31333"; # FIXME
       fsType = "ext4";
     };
 
     fileSystems."/boot" = {
-      device = "/dev/disk/by-uuid/E9E0-18EC"; # FIXME
+      device = "/dev/disk/by-uuid/F7F8-52C6"; # FIXME
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
