@@ -198,8 +198,12 @@ call it by store path; the shell itself runs as a systemd user service
 niri reads the store config directly (the wrapper sets `NIRI_CONFIG`). That config ends with
 `include optional=true` lines for two runtime-generated files in `~/.config/niri/`:
 `noctalia.kdl` (border/focus-ring colors from noctalia's niri template) and `monitor.kdl` (output
-layout from nwg-displays). home-manager also links the generated config to
-`~/.config/niri/config.kdl`, where both tools look for their include line.
+layout from nwg-displays). home-manager also installs a copy of the generated config at
+`~/.config/niri/config.kdl`, where both tools look for their include line and noctalia's
+keybind-cheatsheet plugin (`Mod+Shift+,`) reads the binds. The copy has wrapper-modules'
+quoting stripped from node names and property keys, which that parser requires, and is
+re-validated with `niri validate` at build time. Each bind sets `hotkey-overlay-title`, which
+provides its description both there and in niri's own hotkey overlay.
 
 Noctalia is driven from niri keybinds through its CLI: `noctalia msg <command>` (v5) — for example
 `msg panel-toggle launcher`, `msg settings-toggle`, `msg window-switcher`, `msg lock`.
