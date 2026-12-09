@@ -42,7 +42,7 @@
     programs.virt-manager.enable = true;
 
     # Allow traffic on both bridge interfaces through the firewall
-    networking.firewall.trustedInterfaces = [ "virbr10" "virbr11" ];
+    networking.firewall.trustedInterfaces = [ "libvirt-n" "libvirt-ho" ];
 
     # Define and start both networks once libvirtd is up
     systemd.services.libvirt-networks = {
