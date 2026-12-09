@@ -1,10 +1,7 @@
 {
   config = {
-    systems = [
-      "x86_64-linux"
-      "x86_64-darwin"
-      "aarch64-linux"
-      "aarch64-darwin"
-    ];
+    # The only host is x86_64; other systems would just be perSystem
+    # packages (niri, noctalia) that can't build there.
+    systems = [ "x86_64-linux" ];
   };
 }

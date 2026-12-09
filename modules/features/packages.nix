@@ -64,10 +64,7 @@
       # Core tools
       gnupg curl wget zip unzip fontconfig file xxd jq tree
       imagemagick wl-clipboard nwg-displays openvpn wl-mirror
-      glib glibc
-      
-      # Shells & terminal (alacritty installed by home-manager)
-      zsh
+      glib # gsettings / gdbus CLIs
 
       # Editors
       vim
@@ -88,7 +85,7 @@
 
       # Security / pentesting
       tcpdump sqlmap hashcat john python3Packages.impacket mitmproxy proxychains-ng
-      nmap burpsuite bruno semgrep wpscan binwalk wireshark
+      nmap burpsuite bruno semgrep wpscan binwalk
       caido-cli caido-desktop ffuf feroxbuster rlwrap ldeep netexec responder
       # GNU netcat (supports -e for reverse shells). hiPrio so its `nc`
       # binary wins over netcat-openbsd, which other packages pull in.
@@ -106,13 +103,8 @@
 
       # Wayland desktop
       brightnessctl cliphist wlsunset
-      xdg-desktop-portal-gtk
       nautilus
       grim slurp
-
-      # GTK / Qt theming (noctalia integration)
-      adw-gtk3
-      adwaita-icon-theme
 
       # Misc
       lsd
@@ -179,12 +171,10 @@
     # Hardware power management (also required by noctalia)
     services.upower.enable = true;
 
-    # XDG portal (file pickers, screenshots, etc.)
-    xdg.portal = {
-      enable       = true;
-      extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-      config.common.default = "*";
-    };
+    # XDG portals: programs.niri already enables them and ships the niri
+    # routing (gnome for screencast, gtk for file chooser/access/notification);
+    # it only adds the gnome backend, so the gtk one is added here.
+    xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
     # JetBrainsMono Nerd Font
     fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];

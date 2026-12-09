@@ -81,7 +81,10 @@
 
     # enable nix-ld to run non nixos binaries
     programs.nix-ld.enable = true;
-    programs.wireshark.enable = true;
+    programs.wireshark = {
+      enable  = true;
+      package = pkgs.wireshark; # default is wireshark-cli (no GUI)
+    };
 
     # Calendar widget in noctalia control center
     services.gnome.evolution-data-server.enable = true;

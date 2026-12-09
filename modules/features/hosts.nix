@@ -1,9 +1,7 @@
 { self, inputs, ... }: {
   flake.nixosModules.hosts = { ... }: {
-    networking.hosts = {
-      "127.0.0.1" = [ "localhost" "l0calh0st" ];
-      "::1"       = [ "localhost" ];
-      "127.0.0.2" = [ "nixos" ];
-    };
+    # localhost and 127.0.0.2 <hostname> are already written by NixOS;
+    # only the extra alias needs declaring.
+    networking.hosts."127.0.0.1" = [ "l0calh0st" ];
   };
 }
