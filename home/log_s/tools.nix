@@ -34,7 +34,8 @@
 
     # semgrep is installed via pkgs.semgrep instead — the pipx wheel bundles a
     # generic Linux binary (osemgrep) that NixOS's dynamic linker cannot run.
-    pipx_install_if_missing impacket
+    # impacket's scripts come from python3Packages.impacket (packages.nix);
+    # ~/Tools/ad/impacket above is the source checkout, for its examples.
     pipx_install_if_missing dockerhound
     pipx_install_if_missing certipy-ad
   '';
