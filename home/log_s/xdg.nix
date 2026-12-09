@@ -15,18 +15,6 @@
     videos     = "${config.home.homeDirectory}";
   };
 
-  # Override the broken upstream desktop entry for caido-desktop.
-  # The nixpkgs package ships Exec=AppRun (AppImage bootstrap, not on PATH).
-  # caido-desktop is the proper nixpkgs-generated wrapper.
-  xdg.desktopEntries.caido = {
-    name    = "Caido";
-    exec    = "caido-desktop --no-sandbox %U";
-    terminal = false;
-    icon    = "caido";
-    comment = "Official desktop application for Caido";
-    categories = [ "Network" ];
-  };
-
   # Remove the stale XDG directories on first activation.
   # Uses rmdir (not rm -rf) so it only removes them if they are empty —
   # no data loss risk.
