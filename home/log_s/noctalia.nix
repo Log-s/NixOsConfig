@@ -1,4 +1,4 @@
-{ self, pkgs, ... }: {
+{ self, pkgs, lib, ... }: {
   programs.noctalia = {
     enable = true;
     # Same package the niri binds call, so there is one noctalia in the closure.
@@ -15,10 +15,10 @@
     settings = ../../modules/features/noctalia/config.toml;
   };
 
-  # Deploy wallpaper into the directory noctalia watches.
-  # home.file creates a read-only symlink from the nix store, which is fine
-  # for display purposes. Adding images here is the only way to add wallpapers
-  # declaratively; noctalia picks from the directory at random (only one image
-  # means it always uses this one).
-  home.file."Pictures/Wallpapers/rafale.png".source = ../../assets/wallpapers/rafale.png;
+  # Deploy wallpapers into the directory noctalia watches (read-only store
+  # symlinks, which is fine for display). The default one is set by
+  # [wallpaper.default] in config.toml; the others are pickable in the GUI.
+  home.file = lib.mapAttrs' (name: _: lib.nameValuePair
+    "Pictures/Wallpapers/${name}" { source = ../../assets/wallpapers + "/${name}"; })
+    (builtins.readDir ../../assets/wallpapers);
 }

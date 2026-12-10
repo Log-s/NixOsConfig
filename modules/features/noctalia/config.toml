@@ -45,13 +45,13 @@ direction = "down_right"
 mode   = "dark"
 source = "wallpaper"
 
-# Palette generated from the current wallpaper. vibrant keeps the wallpaper's
-# saturation instead of folding it into a Material tonal palette; the other
-# choices are m3-tonal-spot, m3-content, m3-fruit-salad, m3-rainbow,
-# m3-monochrome, faithful, dysfunctional and muted. Regenerating on a wallpaper
+# Palette generated from the current wallpaper. faithful stays closest to the
+# wallpaper's own colours; the other choices are vibrant, m3-tonal-spot,
+# m3-content, m3-fruit-salad, m3-rainbow, m3-monochrome, dysfunctional and
+# muted. Regenerating on a wallpaper
 # change also re-runs every template below, so themed apps follow the wallpaper
 # too.
-wallpaper_scheme = "vibrant"
+wallpaper_scheme = "faithful"
 
 # Inactive while source = "wallpaper"; kept as the palette to fall back on if
 # source is ever switched back to "builtin".
@@ -85,11 +85,18 @@ community_ids = [ "discord", "spicetify", "pywalfox", "obsidian" ]
 [wallpaper]
 enabled               = true
 directory             = "~/Pictures/Wallpapers"
-fill_mode             = "crop"
+# span stretches one image across all monitors as a single canvas — made for
+# landscape.png (3840x1080, two 1920-wide halves).
+fill_mode             = "span"
 transition            = [ "fade", "disc", "stripes", "wipe", "honeycomb" ]
 transition_duration   = 1500
 edge_smoothness       = 0.05
 transition_on_startup = true
+
+# Wallpaper used on every monitor until one is picked in the GUI (both images
+# are deployed by home/log_s/noctalia.nix).
+[wallpaper.default]
+path = "/home/log_s/Pictures/Wallpapers/landscape.png"
 
 [wallpaper.automation]
 enabled = false
@@ -120,7 +127,7 @@ radius_top_right   = 0
 # sysmon instance (cpu/ram/temp are predefined instances of type "sysmon").
 start  = [ "cpu", "ram", "temp", "media" ]
 center = [ "clock" ]
-end    = [ "workspaces", "tray", "notifications", "battery", "volume", "brightness", "control-center" ]
+end    = [ "workspaces", "tray", "notifications", "battery", "volume", "brightness" ]
 
 # One line, "HH MM"; clicking it opens the control center.
 [widget.clock]
