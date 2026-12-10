@@ -115,6 +115,8 @@ background_opacity = 0.93
 radius             = 12
 widget_spacing     = 6
 capsule            = true
+# Capsule background: a palette role, so it follows the wallpaper-derived theme.
+capsule_fill       = "surface_container_highest"
 
 # Flush full-width bar: no gap to the screen edges/ends, square top corners.
 margin_edge        = 0
@@ -125,9 +127,9 @@ radius_top_right   = 0
 # v4 left/center/right → v5 start/center/end.
 # The v4 SystemMonitor widget bundled several stats; in v5 each stat is its own
 # sysmon instance (cpu/ram/temp are predefined instances of type "sysmon").
-start  = [ "cpu", "ram", "temp", "media" ]
+start  = [ "workspaces" ]
 center = [ "clock" ]
-end    = [ "workspaces", "tray", "notifications", "battery", "volume", "brightness" ]
+end    = [ "tray", "notifications", "battery", "volume", "media", "brightness", "cpu", "ram", "temp" ]
 
 # One line, "HH MM"; clicking it opens the control center.
 [widget.clock]

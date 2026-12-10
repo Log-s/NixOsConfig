@@ -2,8 +2,17 @@
   flake.nixosModules.mainHardware = { config, lib, pkgs, modulesPath, ... }: {
     imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 
-    boot.loader.systemd-boot.enable = true;
-    boot.loader.systemd-boot.configurationLimit = 3; # matches nix-gc in configuration.nix
+    # GRUB (EFI) instead of systemd-boot, for dual boot with Windows: os-prober
+    # scans the other disks and adds a "Windows Boot Manager" entry pointing at
+    # Windows' own ESP (sdc1), which systemd-boot cannot do across disks.
+    boot.loader.systemd-boot.enable = false;
+    boot.loader.grub = {
+      enable             = true;
+      device             = "nodev"; # EFI install, no MBR write
+      efiSupport         = true;
+      useOSProber        = true;
+      configurationLimit = 3; # matches nix-gc in configuration.nix
+    };
     boot.loader.efi.canTouchEfiVariables = true;
 
     # From /etc/nixos/hardware-configuration.nix (nixos-generate-config).

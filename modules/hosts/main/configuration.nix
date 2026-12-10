@@ -31,7 +31,7 @@
     # The GC itself then only removes store paths nothing references anymore.
     # home-manager runs as a NixOS module (no separate user profile), so its
     # generations live and die with the system ones.
-    # systemd-boot.configurationLimit (hardware.nix) matches, so every boot
+    # boot.loader.grub.configurationLimit (hardware.nix) matches, so every boot
     # menu entry is a generation that still exists.
     nix.gc = {
       automatic  = true;
