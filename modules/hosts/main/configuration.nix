@@ -9,6 +9,7 @@
       self.nixosModules.shell
       self.nixosModules.libvirt
       self.nixosModules.hosts
+      self.nixosModules.tailscale
     ];
 
     system.stateVersion = "25.11";
