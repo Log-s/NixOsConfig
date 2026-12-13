@@ -113,6 +113,7 @@
       pipx
       zenity
       openssl
+      ansible
     ];
 
     # Java: Temurin (prebuilt OpenJDK) rather than pkgs.jdk. programs.java
