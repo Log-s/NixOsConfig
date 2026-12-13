@@ -62,7 +62,7 @@
 
     environment.systemPackages = with pkgs; [
       # Core tools
-      gnupg curl wget zip unzip fontconfig file xxd jq tree
+      gnupg curl wget zip unzip p7zip fontconfig file xxd jq tree
       imagemagick wl-clipboard nwg-displays openvpn wl-mirror
       glib # gsettings / gdbus CLIs
 
@@ -86,7 +86,7 @@
       # Security / pentesting
       tcpdump sqlmap hashcat john python3Packages.impacket mitmproxy proxychains-ng
       nmap burpsuite bruno semgrep wpscan binwalk
-      caido-cli caido-desktop ffuf feroxbuster rlwrap ldeep netexec responder
+      caido-cli caido-desktop ffuf feroxbuster rlwrap ldeep netexec responder updog
       # GNU netcat (supports -e for reverse shells). hiPrio so its `nc`
       # binary wins over netcat-openbsd, which other packages pull in.
       (lib.hiPrio netcat-gnu)
