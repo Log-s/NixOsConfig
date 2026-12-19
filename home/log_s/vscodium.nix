@@ -20,6 +20,7 @@ in {
         "workbench.colorTheme"     = "Catppuccin Frappé";
         "telemetry.telemetryLevel" = "off";
         "workbench.startupEditor"  = "none";
+        "explorer.confirmDelete"   = "false";
       };
     };
   };
